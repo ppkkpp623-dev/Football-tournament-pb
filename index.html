@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Football Tournament Board</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #101827;
+  color: white;
+}
+
+header {
+  background: #087f5b;
+  padding: 25px 15px;
+  text-align: center;
+}
+
+header h1 {
+  margin: 0;
+  font-size: 27px;
+}
+
+header p {
+  margin-bottom: 0;
+  color: #d3f9e9;
+}
+
+.container {
+  max-width: 1000px;
+  margin: auto;
+  padding: 15px;
+}
+
+.card {
+  background: #1e293b;
+  border-radius: 14px;
+  padding: 18px;
+  margin-bottom: 18px;
+}
+
+h2 {
+  color: #69dbad;
+  margin-top: 0;
+}
+
+input, button {
+  padding: 12px;
+  border-radius: 8px;
+  border: none;
+  font-size: 15px;
+}
+
+input {
+  background: #f1f5f9;
+  color: #111;
+  width: 100%;
+  margin: 5px 0;
+}
+
+button {
+  background: #0ca678;
+  color: white;
+  cursor: pointer;
+  margin: 5px 3px;
+  font-weight: bold;
+}
+
+button:hover {
+  background: #087f5b;
+}
+
+.danger {
+  background: #e03131;
+}
+
+.secondary {
+  background: #495057;
+}
+
+.team {
+  background: #334155;
+  padding: 10px;
+  border-radius: 8px;
+  margin: 7px 0;
+  display: flex;
+  justify-content: space-between;
+}
+
+.match {
+  background: #334155;
+  padding: 12px;
+  border-radius: 10px;
+  margin: 10px 0;
+}
+
+.score {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.score input {
+  width: 65px;
+  text-align: center;
+  margin: 0;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+th, td {
+  padding: 10px 5px;
+  border-bottom: 1px solid #475569;
+  text-align: center;
+}
+
+th {
+  color: #69dbad;
+}
+
+footer {
+  text-align: center;
+  color: #94a3b8;
+  padding: 20px;
+}
+
+@media(max-width:600px) {
+  header h1 {
+    font-size: 22px;
+  }
+
+  table {
+    font-size: 12px;
+  }
+
+  th, td {
+    padding: 8px 2px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>⚽ FOOTBALL TOURNAMENT</h1>
+  <p>ระบบจัดการแข่งขันฟุตบอลออนไลน์</p>
+</header>
+
+<div class="container">
+
+  <div class="card">
+    <h2>🏆 ตั้งค่าการแข่งขัน</h2>
+    <input id="tournamentName"
+      placeholder="ชื่อการแข่งขัน เช่น PROMMANUSORN CUP"
+      onchange="save()">
+
+    <button onclick="saveName()">บันทึกชื่อการแข่งขัน</button>
+    <h3 id="showName">FOOTBALL TOURNAMENT</h3>
+  </div>
+
+  <div class="card">
+    <h2>👥 จัดการทีม</h2>
+
+    <input id="teamName" placeholder="ชื่อทีม">
+    <button onclick="addTeam()">+ เพิ่มทีม</button>
+    <button class="secondary" onclick="randomTeams()">🔀 สุ่มลำดับทีม</button>
+
+    <div id="teamList"></div>
+  </div>
+
+  <div class="card">
+    <h2>📅 โปรแกรมการแข่งขัน</h2>
+    <button onclick="generateMatches()">สร้างโปรแกรมแข่งขัน</button>
+    <div id="matches"></div>
+  </div>
+
+  <div class="card">
+    <h2>📊 ตารางคะแนน</h2>
+    <div style="overflow-x:auto">
+      <table>
+        <thead>
+          <tr>
+            <th>อันดับ</th>
+            <th>ทีม</th>
+            <th>แข่ง</th>
+            <th>ชนะ</th>
+            <th>เสมอ</th>
+            <th>แพ้</th>
+            <th>ได้</th>
+            <th>เสีย</th>
+            <th>แต้ม</th>
+          </tr>
+        </thead>
+        <tbody id="standings"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>💾 สำรองข้อมูล</h2>
+    <button onclick="exportData()">ดาวน์โหลดข้อมูล</button>
+    <button class="secondary" onclick="document.getElementById('importFile').click()">นำเข้าข้อมูล</button>
+    <input type="file" id="importFile" accept=".json" hidden onchange="importData(event)">
+    <button class="danger" onclick="clearAll()">ล้างข้อมูลทั้งหมด</button>
+  </div>
+
+</div>
+
+<footer>
+  FOOTBALL TOURNAMENT BOARD © 2026
+</footer>
+
+<script>
+let teams = JSON.parse(localStorage.getItem("teams") || "[]");
+let matches = JSON.parse(localStorage.getItem("matches") || "[]");
+let tournamentName = localStorage.getItem("tournamentName") || "FOOTBALL TOURNAMENT";
+
+function save() {
+  localStorage.setItem("teams", JSON.stringify(teams));
+  localStorage.setItem("matches", JSON.stringify(matches));
+  localStorage.setItem("tournamentName", tournamentName);
+}
+
+function saveName() {
+  tournamentName = document.getElementById("tournamentName").value.trim();
+  if (!tournamentName) return alert("กรุณาใส่ชื่อการแข่งขัน");
+  save();
+  render();
+}
+
+function addTeam() {
+  const input = document.getElementById("teamName");
+  const name = input.value.trim();
+
+  if (!name) return alert("กรุณาใส่ชื่อทีม");
+  if (teams.includes(name)) return alert("มีทีมนี้แล้ว");
+
+  teams.push(name);
+  input.value = "";
+  save();
+  render();
+}
+
+function removeTeam(name) {
+  if (!confirm("ต้องการลบทีม " + name + " หรือไม่?")) return;
+
+  teams = teams.filter(t => t !== name);
+  matches = matches.filter(m => m.home !== name && m.away !== name);
+  save();
+  render();
+}
+
+function randomTeams() {
+  teams.sort(() => Math.random() - 0.5);
+  save();
+  render();
+}
+
+function generateMatches() {
+  if (teams.length < 2) {
+    return alert("ต้องมีอย่างน้อย 2 ทีม");
+  }
+
+  if (!confirm("สร้างโปรแกรมใหม่? โปรแกรมเดิมจะถูกแทนที่")) return;
+
+  matches = [];
+
+  for (let i = 0; i < teams.length; i++) {
+    for (let j = i + 1; j < teams.length; j++) {
+      matches.push({
+        home: teams[i],
+        away: teams[j],
+        homeScore: "",
+        awayScore: ""
+      });
+    }
+  }
+
+  save();
+  render();
+}
+
+function updateScore(index, side, value) {
+  if (value !== "" && (!Number.isInteger(Number(value)) || Number(value) < 0)) {
+    return;
+  }
+
+  matches[index][side] = value === "" ? "" : Number(value);
+  save();
+  renderStandings();
+}
+
+function calculateStandings() {
+  let table = {};
+
+  teams.forEach(team => {
+    table[team] = {
+      name: team,
+      played: 0,
+      win: 0,
+      draw: 0,
+      loss: 0,
+      gf: 0,
+      ga: 0,
+      points: 0
+    };
+  });
+
+  matches.forEach(m => {
+    if (m.homeScore === "" || m.awayScore === "") return;
+
+    let h = table[m.home];
+    let a = table[m.away];
+
+    if (!h || !a) return;
+
+    let hs = Number(m.homeScore);
+    let as = Number(m.awayScore);
+
+    h.played++;
+    a.played++;
+
+    h.gf += hs;
+    h.ga += as;
+    a.gf += as;
+    a.ga += hs;
+
+    if (hs > as) {
+      h.win++;
+      h.points += 3;
+      a.loss++;
+    } else if (hs < as) {
+      a.win++;
+      a.points += 3;
+      h.loss++;
+    } else {
+      h.draw++;
+      a.draw++;
+      h.points++;
+      a.points++;
+    }
+  });
+
+  return Object.values(table).sort((a,b) =>
+    b.points - a.points ||
+    (b.gf - b.ga) - (a.gf - a.ga) ||
+    b.gf - a.gf
+  );
+}
+
+function renderStandings() {
+  const data = calculateStandings();
+
+  document.getElementById("standings").innerHTML =
+    data.map((t,i) => `
+      <tr>
+        <td>${i+1}</td>
+        <td>${escapeHTML(t.name)}</td>
+        <td>${t.played}</td>
+        <td>${t.win}</td>
+        <td>${t.draw}</td>
+        <td>${t.loss}</td>
+        <td>${t.gf}</td>
+        <td>${t.ga}</td>
+        <td><b>${t.points}</b></td>
+      </tr>
+    `).join("");
+}
+
+function render() {
+  document.getElementById("showName").textContent = tournamentName;
+  document.getElementById("tournamentName").value = tournamentName;
+
+  document.getElementById("teamList").innerHTML =
+    teams.map(t => `
+      <div class="team">
+        <span>⚽ ${escapeHTML(t)}</span>
+        <button class="danger" onclick="removeTeam(${JSON.stringify(t).replace(/</g, "\\u003c")})">ลบ</button>
+      </div>
+    `).join("");
+
+  document.getElementById("matches").innerHTML =
+    matches.map((m,i) => `
+      <div class="match">
+        <b>${escapeHTML(m.home)} VS ${escapeHTML(m.away)}</b>
+        <div class="score">
+          <input type="number" min="0"
+            value="${m.homeScore}"
+            onchange="updateScore(${i},'homeScore',this.value)">
+          :
+          <input type="number" min="0"
+            value="${m.awayScore}"
+            onchange="updateScore(${i},'awayScore',this.value)">
+        </div>
+      </div>
+    `).join("") || "<p>ยังไม่มีโปรแกรมการแข่งขัน</p>";
+
+  renderStandings();
+}
+
+function escapeHTML(text) {
+  return String(text).replace(/[&<>"']/g, c => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  }[c]));
+}
+
+function exportData() {
+  const data = {teams, matches, tournamentName};
+  const blob = new Blob([JSON.stringify(data,null,2)], {
+    type: "application/json"
+  });
+
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "football-tournament.json";
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function importData(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+
+  reader.onload = e => {
+    try {
+      const data = JSON.parse(e.target.result);
+
+      if (!Array.isArray(data.teams) || !Array.isArray(data.matches)) {
+        throw new Error("รูปแบบไฟล์ไม่ถูกต้อง");
+      }
+
+      teams = data.teams;
+      matches = data.matches;
+      tournamentName = data.tournamentName || "FOOTBALL TOURNAMENT";
+
+      save();
+      render();
+      alert("นำเข้าข้อมูลสำเร็จ");
+    } catch (error) {
+      alert("ไม่สามารถอ่านไฟล์นี้ได้");
+    }
+  };
+
+  reader.readAsText(file);
+}
+
+function clearAll() {
+  if (!confirm("ยืนยันล้างข้อมูลทั้งหมด?")) return;
+
+  teams = [];
+  matches = [];
+  tournamentName = "FOOTBALL TOURNAMENT";
+
+  save();
+  render();
+}
+
+render();
+</script>
+
+</body>
+</html>
